@@ -1,0 +1,62 @@
+-- Every trip the user has, with the full itinerary stored as JSON so it works with no signal.
+CREATE TABLE TripEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    destination TEXT NOT NULL,
+    startDate TEXT NOT NULL,
+    endDate TEXT NOT NULL,
+    interests TEXT NOT NULL,
+    pace TEXT NOT NULL,
+    itineraryJson TEXT NOT NULL,
+    updatedAt TEXT NOT NULL,
+    -- 1 when the trip was deleted offline and the server still has to hear about it.
+    pendingDelete INTEGER NOT NULL DEFAULT 0
+);
+
+-- An offline trip pack: map images for each day saved on the device.
+CREATE TABLE TripPack (
+    tripId TEXT NOT NULL PRIMARY KEY,
+    savedAt TEXT NOT NULL,
+    dayCount INTEGER NOT NULL,
+    bytes INTEGER NOT NULL
+);
+
+CREATE TABLE SyncState (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+selectTrips:
+SELECT * FROM TripEntity WHERE pendingDelete = 0 ORDER BY startDate DESC;
+
+selectTrip:
+SELECT * FROM TripEntity WHERE id = ? AND pendingDelete = 0;
+
+selectPendingDeletes:
+SELECT id FROM TripEntity WHERE pendingDelete = 1;
+
+upsertTrip:
+INSERT OR REPLACE INTO TripEntity VALUES ?;
+
+markDeleted:
+UPDATE TripEntity SET pendingDelete = 1 WHERE id = ?;
+
+deleteTrip:
+DELETE FROM TripEntity WHERE id = ?;
+
+selectPack:
+SELECT * FROM TripPack WHERE tripId = ?;
+
+selectPacks:
+SELECT * FROM TripPack;
+
+upsertPack:
+INSERT OR REPLACE INTO TripPack VALUES ?;
+
+deletePack:
+DELETE FROM TripPack WHERE tripId = ?;
+
+getState:
+SELECT value FROM SyncState WHERE key = ?;
+
+setState:
+INSERT OR REPLACE INTO SyncState VALUES (?, ?);
