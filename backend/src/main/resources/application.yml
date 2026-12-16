@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: wayfarer-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:mem:wayfarer;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}
+    username: ${DATABASE_USER:sa}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+wayfarer:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-secret-change-me-please-32-bytes!!}
+    ttl-minutes: 120
+  llm:
+    provider: ${LLM_PROVIDER:anthropic}
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      model: ${OPENAI_MODEL:gpt-4.1-mini}
+      base-url: https://api.openai.com
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      model: ${ANTHROPIC_MODEL:claude-sonnet-4-5}
+      base-url: https://api.anthropic.com
